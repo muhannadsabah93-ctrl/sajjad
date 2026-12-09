@@ -89,6 +89,24 @@
         .cb-report-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; margin-bottom: 14px; background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--cb-border); }
         .opening-input { width: 130px; background: #0b1120; color: #f8fafc; border: 1px solid #475569; border-radius: 7px; padding: 6px 8px; font-family: inherit; font-size: 13px; font-weight: 800; }
 
+        /* تنسيق صفوف المطابقة الشهرية */
+        .recon-group-header td {
+            background: #1e293b;
+            font-weight: 900;
+            font-size: 14px;
+            border-top: 2px solid #475569;
+        }
+        .recon-sub-row td:first-child {
+            padding-right: 28px;
+        }
+        .recon-final-row td {
+            background: #0f172a;
+            font-weight: 900;
+            font-size: 15px;
+            border-top: 2px solid #38bdf8;
+            border-bottom: 2px solid #38bdf8;
+        }
+
         /* ورقة الطباعة الموحدة A4 */
         #unifiedPrintSheet {
             display: none;
@@ -225,6 +243,18 @@
                 color: #000000 !important;
             }
 
+            .ups-body tbody tr.print-group-row td {
+                background-color: #e2e8f0 !important;
+                font-weight: 900 !important;
+                border-top: 1.5px solid #000000 !important;
+            }
+
+            .ups-body tbody tr.print-total-row td {
+                background-color: #cbd5e1 !important;
+                font-weight: 900 !important;
+                border: 1.5px solid #000000 !important;
+            }
+
             .ups-body tfoot td {
                 background-color: #e2e8f0 !important;
                 color: #000000 !important;
@@ -294,7 +324,7 @@
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen">
 
-    <!-- شاشة قفل الدخول الرئيسية (بدون أي تلميحات للرموز) -->
+    <!-- شاشة قفل الدخول الرئيسية -->
     <div id="loginGateOverlay" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-[100] p-4 no-print">
         <div class="bg-slate-800 border-2 border-slate-700 rounded-2xl max-w-md w-full p-7 space-y-6 shadow-2xl text-center">
             <div class="w-16 h-16 bg-amber-500 rounded-2xl flex items-center justify-center text-slate-950 font-black text-3xl mx-auto shadow-lg">
@@ -317,7 +347,7 @@
         </div>
     </div>
 
-    <!-- واجهة النظام الرئيسية (تظهر بعد إدخال الرمز الصحيح) -->
+    <!-- واجهة النظام الرئيسية -->
     <div id="appShell" class="hidden">
         <!-- Top Header -->
         <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-30 no-print">
@@ -801,11 +831,37 @@
                                         <div class="cb-field">
                                             <label for="exp-category">بند المصروف</label>
                                             <select id="exp-category" required>
-                                                <option value="مواد أولية">مواد أولية</option>
-                                                <option value="وقود وزيوت">وقود وزيوت</option>
+                                                <option value="سمنت">سمنت</option>
+                                                <option value="رمل">رمل</option>
+                                                <option value="كاز">كاز</option>
+                                                <option value="مواد مضافة">مواد مضافة</option>
+                                                <option value="حصو">حصو</option>
+                                                <option value="ايجار آليات">ايجار آليات</option>
+                                                <option value="زيوت">زيوت</option>
+                                                <option value="اجور مختبر">اجور مختبر</option>
+                                                <option value="حوالات">حوالات</option>
+                                                <option value="رواتب واجور">رواتب واجور</option>
+                                                <option value="مكافآت">مكافآت</option>
+                                                <option value="تأسيسات مائية وصحية">تأسيسات مائية وصحية</option>
+                                                <option value="تأسيسات واجور كهرباء">تأسيسات واجور كهرباء</option>
+                                                <option value="اتصالات">اتصالات</option>
+                                                <option value="ضيافة">ضيافة</option>
+                                                <option value="قرطاسية">قرطاسية</option>
+                                                <option value="ايجار أراضي">ايجار أراضي</option>
+                                                <option value="ايفاد">ايفاد</option>
+                                                <option value="صيانة الموجودات الثابتة">صيانة الموجودات الثابتة</option>
+                                                <option value="عمولات">عمولات</option>
+                                                <option value="موجودات ثابتة">موجودات ثابتة</option>
                                                 <option value="صيانة آليات">صيانة آليات</option>
-                                                <option value="رواتب وأجور">رواتب وأجور</option>
-                                                <option value="مصروفات إدارية">مصروفات إدارية</option>
+                                                <option value="مطابخ">مطابخ</option>
+                                                <option value="اجور ماء">اجور ماء</option>
+                                                <option value="تعويضات متفرقة">تعويضات متفرقة</option>
+                                                <option value="رسوم">رسوم</option>
+                                                <option value="طعام العاملين">طعام العاملين</option>
+                                                <option value="صيانة مباني">صيانة مباني</option>
+                                                <option value="الضمان الاجتماعي">الضمان الاجتماعي</option>
+                                                <option value="اجور عمال">اجور عمال</option>
+                                                <option value="وقود">وقود</option>
                                             </select>
                                         </div>
                                         <div class="cb-field">
@@ -1081,19 +1137,12 @@
                                     <table>
                                         <thead>
                                             <tr>
-                                                <th style="width:55px;">#</th>
-                                                <th>بند المطابقة الشهرية</th>
+                                                <th style="width:260px;">البند</th>
                                                 <th>البيان / المعادلة المحاسبية</th>
-                                                <th>المبلغ</th>
+                                                <th style="width:250px;" class="num">المبلغ / النتيجة</th>
                                             </tr>
                                         </thead>
                                         <tbody id="rep-recon-tbody"></tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td colspan="3">صافي المطابقة الشهرية</td>
-                                                <td class="num val-accent" id="rep-recon-net-total">0</td>
-                                            </tr>
-                                        </tfoot>
                                     </table>
                                 </div>
                             </div>
@@ -1425,10 +1474,9 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // الرموز السرية المعتمدة (أدمن = 1991، مشاهدة = 2222)
         const ADMIN_PIN = "1991";
         const VIEW_PIN = "2222";
-        let currentUserRole = null; // 'admin' | 'viewer' | null
+        let currentUserRole = null;
         let systemInitialized = false;
 
         function isAdmin() {
@@ -1454,7 +1502,6 @@
                 el.disabled = isViewer;
             });
 
-            // في وضع المشاهدة، افتح تبويبات السجلات الداخلية مباشرة بدلاً من نماذج الإدخال المخفية
             if (isViewer) {
                 cbSwitchRevInner('rev-log');
                 cbSwitchExpInner('exp-log');
@@ -2478,7 +2525,7 @@
 
         // ================= Cashbox & Reports =================
         let cbSettings = { currency: 'د.ع' };
-        let cbOpeningBalances = { revenues: {}, expenses: {}, reconCarriedOpening: 0 };
+        let cbOpeningBalances = { revenues: {}, expenses: {}, reconCarriedOpening: 0, reconCashAmounts: {} };
         let cbActiveReportTab = 'revenues';
 
         function getCurrentYearMonth() {
@@ -2536,7 +2583,12 @@
             onValue(ref(db, 'qaleb_debts/cashbox/advances'), s => { cbAdvances = s.val() ? Object.values(s.val()) : []; cbRecalculate(); });
             onValue(ref(db, 'qaleb_debts/cashbox/openingBalances'), s => {
                 if (s.val()) {
-                    cbOpeningBalances = { revenues: s.val().revenues || {}, expenses: s.val().expenses || {}, reconCarriedOpening: Number(s.val().reconCarriedOpening) || 0 };
+                    cbOpeningBalances = {
+                        revenues: s.val().revenues || {},
+                        expenses: s.val().expenses || {},
+                        reconCarriedOpening: Number(s.val().reconCarriedOpening) || 0,
+                        reconCashAmounts: s.val().reconCashAmounts || {}
+                    };
                     cbRecalculate();
                 }
             });
@@ -2798,6 +2850,40 @@
             { key: 'other', label: 'إيرادات أخرى' }
         ];
 
+        const APPROVED_EXPENSE_CATEGORIES = [
+            'سمنت',
+            'رمل',
+            'كاز',
+            'مواد مضافة',
+            'حصو',
+            'ايجار آليات',
+            'زيوت',
+            'اجور مختبر',
+            'حوالات',
+            'رواتب واجور',
+            'مكافآت',
+            'تأسيسات مائية وصحية',
+            'تأسيسات واجور كهرباء',
+            'اتصالات',
+            'ضيافة',
+            'قرطاسية',
+            'ايجار أراضي',
+            'ايفاد',
+            'صيانة الموجودات الثابتة',
+            'عمولات',
+            'موجودات ثابتة',
+            'صيانة آليات',
+            'مطابخ',
+            'اجور ماء',
+            'تعويضات متفرقة',
+            'رسوم',
+            'طعام العاملين',
+            'صيانة مباني',
+            'الضمان الاجتماعي',
+            'اجور عمال',
+            'وقود'
+        ];
+
         function mapRevenueCategoryToKey(cat) {
             const c = (cat || '').trim();
             if (c === 'إيراد بيع الخرسانة الجاهزة' || c === 'تسديد ديون زبائن') return 'concrete';
@@ -2810,6 +2896,15 @@
             if (sec === 'reconCarriedOpening') cbOpeningBalances.reconCarriedOpening = Number(val) || 0;
             else if (sec === 'revenues') cbOpeningBalances.revenues[key] = Number(val) || 0;
             else if (sec === 'expenses') cbOpeningBalances.expenses[key] = Number(val) || 0;
+            cbRenderReports();
+        };
+
+        window.cbOnReconCashAmountChange = (ym, val) => {
+            if (!isAdmin()) return;
+            if (!cbOpeningBalances.reconCashAmounts) cbOpeningBalances.reconCashAmounts = {};
+            const numericVal = Number(val) || 0;
+            cbOpeningBalances.reconCashAmounts[ym] = numericVal;
+            set(ref(db, `qaleb_debts/cashbox/openingBalances/reconCashAmounts/${ym}`), numericVal).catch(() => {});
             cbRenderReports();
         };
 
@@ -2847,7 +2942,7 @@
 
             const revTotals = revRows.reduce((a, r) => ({ opening: a.opening + r.opening, prevMonth: a.prevMonth + r.prevMonth, currMonth: a.currMonth + r.currMonth }), { opening: 0, prevMonth: 0, currMonth: 0 });
 
-            const expCats = Array.from(new Set(['مواد أولية','وقود وزيوت','صيانة آليات','رواتب وأجور','مصروفات إدارية', ...cbExpenses.map(x => x.category).filter(Boolean)]));
+            const expCats = Array.from(new Set([...APPROVED_EXPENSE_CATEGORIES, ...cbExpenses.map(x => x.category).filter(Boolean)]));
             const expRows = expCats.map(cat => ({ key: cat, label: cat, opening: Number(cbOpeningBalances.expenses?.[cat]) || 0, prevMonth: 0, currMonth: 0 }));
             const expMap = new Map(expRows.map(r => [r.key, r]));
 
@@ -2855,7 +2950,7 @@
                 if (!x.date || x.date.length < 7) return;
                 const amt = Number(x.amount) || 0;
                 const xYm = x.date.slice(0, 7);
-                const bucket = expMap.get(x.category || 'مصروفات إدارية');
+                const bucket = expMap.get(x.category || 'تعويضات متفرقة');
                 if (!bucket) return;
                 if (xYm === ym) bucket.currMonth += amt;
                 else if (forwardEligible && xYm >= currentYm && xYm < ym) bucket.prevMonth += amt;
@@ -2864,17 +2959,45 @@
             const expTotals = expRows.reduce((a, r) => ({ opening: a.opening + r.opening, prevMonth: a.prevMonth + r.prevMonth, currMonth: a.currMonth + r.currMonth }), { opening: 0, prevMonth: 0, currMonth: 0 });
 
             const openingBalance = Number(cbOpeningBalances.reconCarriedOpening) || 0;
-            let carriedFromForward = 0;
+            let carriedFromPrevious = 0;
             if (forwardEligible && ym > currentYm) {
                 const fRev = cbRevenues.filter(r => r.date && r.date.slice(0, 7) >= currentYm && r.date.slice(0, 7) < ym).reduce((s, r) => s + (Number(r.amount) || 0), 0);
                 const fExp = cbExpenses.filter(x => x.date && x.date.slice(0, 7) >= currentYm && x.date.slice(0, 7) < ym).reduce((s, x) => s + (Number(x.amount) || 0), 0);
                 const fAdv = cbAdvances.filter(a => a.date && a.date.slice(0, 7) >= currentYm && a.date.slice(0, 7) < ym).reduce((s, a) => s + (Number(a.amount) || 0), 0);
-                carriedFromForward = fRev - fExp - fAdv;
+                carriedFromPrevious = fRev - fExp - fAdv;
             }
-            const currentAdvances = cbAdvances.filter(a => (a.date || '').startsWith(ym + '-')).reduce((s, a) => s + (Number(a.amount) || 0), 0);
-            const net = openingBalance + carriedFromForward + revTotals.currMonth - currentAdvances - expTotals.currMonth;
+            const carriedTotal = openingBalance + carriedFromPrevious;
+            const currentMonthRevenues = revTotals.currMonth;
+            const totalCreditor = carriedTotal + currentMonthRevenues;
 
-            return { y, m, revRows, revTotals, expRows, expTotals, recon: { openingBalance, carriedFromForward, currentMonthAmount: revTotals.currMonth, currentAdvances, currentExpenses: expTotals.currMonth, net } };
+            const currentExpenses = expTotals.currMonth;
+            const currentAdvances = cbAdvances.filter(a => (a.date || '').startsWith(ym + '-')).reduce((s, a) => s + (Number(a.amount) || 0), 0);
+            const cashAmount = Number(cbOpeningBalances.reconCashAmounts?.[ym]) || 0;
+            const totalDebtor = currentExpenses + currentAdvances + cashAmount;
+
+            const remaining = totalCreditor - totalDebtor;
+
+            return {
+                y,
+                m,
+                ym,
+                revRows,
+                revTotals,
+                expRows,
+                expTotals,
+                recon: {
+                    openingBalance,
+                    carriedFromPrevious,
+                    carriedTotal,
+                    currentMonthRevenues,
+                    totalCreditor,
+                    currentExpenses,
+                    currentAdvances,
+                    cashAmount,
+                    totalDebtor,
+                    remaining
+                }
+            };
         }
 
         window.cbRenderReports = function() {
@@ -2900,14 +3023,54 @@
                 document.getElementById('rep-exp-tot-curr').textContent = cbFmt(data.expTotals.currMonth);
             }
 
-            if (document.getElementById('rep-recon-tbody')) {
-                document.getElementById('rep-recon-tbody').innerHTML = `
-                    <tr><td>1</td><td>الرصيد الافتتاحي المضاف</td><td>رصيد افتتاحي للصندوق</td><td class="num val-accent">${cbFmt(data.recon.openingBalance)}</td></tr>
-                    <tr><td>2</td><td>الرصيد المدور (من الشهر الحالي وصعوداً)</td><td>مجموع صافي الأشهر المدوّرة</td><td class="num val-amber">${cbFmt(data.recon.carriedFromForward)}</td></tr>
-                    <tr><td>3</td><td>إيرادات الشهر (${data.m}/${data.y})</td><td>إجمالي إيرادات الشهر الحالي</td><td class="num val-green">${cbFmt(data.recon.currentMonthAmount)}</td></tr>
-                    <tr><td>4</td><td>السلف (${data.m}/${data.y})</td><td>تُطرح من المجموع</td><td class="num val-red">- ${cbFmt(data.recon.currentAdvances)}</td></tr>
-                    <tr><td>5</td><td>المصروفات (${data.m}/${data.y})</td><td>تُطرح من المجموع</td><td class="num val-red">- ${cbFmt(data.recon.currentExpenses)}</td></tr>`;
-                document.getElementById('rep-recon-net-total').textContent = cbFmt(data.recon.net);
+            const reconTbody = document.getElementById('rep-recon-tbody');
+            if (reconTbody) {
+                const activeCashInput = document.getElementById('recon-cash-amount-input');
+                const isEditingCash = activeCashInput && document.activeElement === activeCashInput;
+                if (isEditingCash) {
+                    const totDebtorEl = document.getElementById('recon-total-debtor-cell');
+                    const finalEqEl = document.getElementById('recon-final-equation-cell');
+                    const remEl = document.getElementById('recon-remaining-cell');
+                    if (totDebtorEl) totDebtorEl.textContent = `مجموع المدين: ${cbFmt(data.recon.totalDebtor)}`;
+                    if (finalEqEl) finalEqEl.textContent = `مجموع الدائن (${cbFmt(data.recon.totalCreditor)}) − مجموع المدين (${cbFmt(data.recon.totalDebtor)})`;
+                    if (remEl) remEl.textContent = `المتبقي: ${cbFmt(data.recon.remaining)}`;
+                } else {
+                    const cashInputHtml = adminFlag
+                        ? `<input id="recon-cash-amount-input" type="number" step="any" min="0" class="opening-input" style="width:170px; text-align:left;" placeholder="0" value="${data.recon.cashAmount}" oninput="cbOnReconCashAmountChange('${data.ym}', this.value)" />`
+                        : `<span class="val-accent">${cbFmt(data.recon.cashAmount)}</span>`;
+
+                    reconTbody.innerHTML = `
+                        <tr class="recon-group-header">
+                            <td class="val-green">الدائن</td>
+                            <td>المدور من الشهر السابق (${cbFmt(data.recon.carriedTotal)}) + إيرادات الشهر الحالي (${cbFmt(data.recon.currentMonthRevenues)})</td>
+                            <td class="num val-green">مجموع الدائن: ${cbFmt(data.recon.totalCreditor)}</td>
+                        </tr>
+                        <tr class="recon-group-header">
+                            <td class="val-red">المدين</td>
+                            <td>مصاريف الشهر الحالي + السلف + المبلغ النقدي (${data.m}/${data.y})</td>
+                            <td id="recon-total-debtor-cell" class="num val-red">مجموع المدين: ${cbFmt(data.recon.totalDebtor)}</td>
+                        </tr>
+                        <tr class="recon-sub-row">
+                            <td>مصاريف الشهر الحالي</td>
+                            <td>إجمالي مصروفات الشهر (${data.m}/${data.y})</td>
+                            <td class="num val-red">${cbFmt(data.recon.currentExpenses)}</td>
+                        </tr>
+                        <tr class="recon-sub-row">
+                            <td>السلف</td>
+                            <td>إجمالي سلف الشهر (${data.m}/${data.y})</td>
+                            <td class="num val-amber">${cbFmt(data.recon.currentAdvances)}</td>
+                        </tr>
+                        <tr class="recon-sub-row">
+                            <td>المبلغ النقدي</td>
+                            <td>يُكتب يدوياً ويُجمع مع المدين</td>
+                            <td class="num">${cashInputHtml}</td>
+                        </tr>
+                        <tr class="recon-final-row">
+                            <td class="val-accent">المطابقة الشهرية</td>
+                            <td id="recon-final-equation-cell">مجموع الدائن (${cbFmt(data.recon.totalCreditor)}) − مجموع المدين (${cbFmt(data.recon.totalDebtor)})</td>
+                            <td id="recon-remaining-cell" class="num val-accent">المتبقي: ${cbFmt(data.recon.remaining)}</td>
+                        </tr>`;
+                }
             }
         };
 
@@ -2930,7 +3093,49 @@
             } else if (cbActiveReportTab === 'expenses') {
                 html = `<h3 style="font-size:15px;font-weight:900;margin:0 0 8px 0;">تقرير المصروفات (${d.m}/${d.y})</h3><table><thead><tr><th>#</th><th>البند</th><th>الافتتاحي</th><th>المدور</th><th>الحالي</th></tr></thead><tbody>${d.expRows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.label}</td><td>${cbFmt(r.opening)}</td><td>${cbFmt(r.prevMonth)}</td><td>${cbFmt(r.currMonth)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">المجموع</td><td>${cbFmt(d.expTotals.opening)}</td><td>${cbFmt(d.expTotals.prevMonth)}</td><td>${cbFmt(d.expTotals.currMonth)}</td></tr></tfoot></table>`;
             } else {
-                html = `<h3 style="font-size:15px;font-weight:900;margin:0 0 8px 0;">المطابقة الشهرية (${d.m}/${d.y})</h3><table><thead><tr><th>#</th><th>البند</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody><tr><td>1</td><td>الرصيد الافتتاحي</td><td>رصيد افتتاحي</td><td>${cbFmt(d.recon.openingBalance)}</td></tr><tr><td>2</td><td>الرصيد المدور</td><td>رصيد مدور</td><td>${cbFmt(d.recon.carriedFromForward)}</td></tr><tr><td>3</td><td>إيرادات الشهر</td><td>إجمالي الإيرادات</td><td>${cbFmt(d.recon.currentMonthAmount)}</td></tr><tr><td>4</td><td>السلف</td><td>تُطرح</td><td>- ${cbFmt(d.recon.currentAdvances)}</td></tr><tr><td>5</td><td>المصروفات</td><td>تُطرح</td><td>- ${cbFmt(d.recon.currentExpenses)}</td></tr></tbody><tfoot><tr><td colspan="3">صافي المطابقة</td><td>${cbFmt(d.recon.net)}</td></tr></tfoot></table>`;
+                html = `
+                    <h3 style="font-size:15px;font-weight:900;margin:0 0 8px 0;">المطابقة الشهرية (${d.m}/${d.y})</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:28%;">البند</th>
+                                <th style="width:44%;">البيان / المعادلة المحاسبية</th>
+                                <th style="width:28%;">المبلغ / النتيجة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="print-group-row">
+                                <td>الدائن</td>
+                                <td>المدور من الشهر السابق (${cbFmt(d.recon.carriedTotal)}) + إيرادات الشهر الحالي (${cbFmt(d.recon.currentMonthRevenues)})</td>
+                                <td>مجموع الدائن: ${cbFmt(d.recon.totalCreditor)}</td>
+                            </tr>
+                            <tr class="print-group-row">
+                                <td>المدين</td>
+                                <td>مصاريف الشهر الحالي + السلف + المبلغ النقدي (${d.m}/${d.y})</td>
+                                <td>مجموع المدين: ${cbFmt(d.recon.totalDebtor)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding-right:18px !important;">مصاريف الشهر الحالي</td>
+                                <td>إجمالي مصروفات الشهر (${d.m}/${d.y})</td>
+                                <td>${cbFmt(d.recon.currentExpenses)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding-right:18px !important;">السلف</td>
+                                <td>إجمالي سلف الشهر (${d.m}/${d.y})</td>
+                                <td>${cbFmt(d.recon.currentAdvances)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding-right:18px !important;">المبلغ النقدي</td>
+                                <td>المبلغ النقدي المدخل يدوياً</td>
+                                <td>${cbFmt(d.recon.cashAmount)}</td>
+                            </tr>
+                            <tr class="print-total-row">
+                                <td>المطابقة الشهرية</td>
+                                <td>مجموع الدائن (${cbFmt(d.recon.totalCreditor)}) − مجموع المدين (${cbFmt(d.recon.totalDebtor)})</td>
+                                <td>المتبقي: ${cbFmt(d.recon.remaining)}</td>
+                            </tr>
+                        </tbody>
+                    </table>`;
             }
             executeUnifiedPrint({ recipientName: 'قسم الحسابات / الصندوق', metaText: `الشهر: ${d.m}/${d.y}`, bodyHtml: html });
         };

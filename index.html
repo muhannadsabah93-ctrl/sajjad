@@ -3449,24 +3449,7 @@
 
                     reconContainer.innerHTML = `
                         <div class="recon-top-grid">
-                            <!-- الجهة اليمنى: الدائن -->
-                            <div class="recon-side-card">
-                                <div class="recon-side-title val-green">الدائن</div>
-                                <div class="recon-line-row">
-                                    <span>المدور من الشهر السابق</span>
-                                    <div>${prevInputHtml}</div>
-                                </div>
-                                <div class="recon-line-row">
-                                    <span>الإيرادات من الشهر الحالي (${data.m}/${data.y})</span>
-                                    <span class="val-green">${cbFmt(data.recon.reconCurrRevenues)}</span>
-                                </div>
-                                <div class="recon-line-total">
-                                    <span class="val-green">المجموع</span>
-                                    <span id="recon-creditor-total-val" class="val-green">${cbFmt(data.recon.totalCreditor)}</span>
-                                </div>
-                            </div>
-
-                            <!-- الجهة اليسرى: المدين -->
+                            <!-- الجهة اليمنى في التصميم: المدين -->
                             <div class="recon-side-card">
                                 <div class="recon-side-title val-red">المدين</div>
                                 <div class="recon-line-row">
@@ -3484,6 +3467,23 @@
                                 <div class="recon-line-total">
                                     <span class="val-red">المجموع</span>
                                     <span id="recon-debtor-total-val" class="val-red">${cbFmt(data.recon.totalDebtor)}</span>
+                                </div>
+                            </div>
+
+                            <!-- الجهة اليسرى في التصميم: الدائن -->
+                            <div class="recon-side-card">
+                                <div class="recon-side-title val-green">الدائن</div>
+                                <div class="recon-line-row">
+                                    <span>المدور من الشهر السابق</span>
+                                    <div>${prevInputHtml}</div>
+                                </div>
+                                <div class="recon-line-row">
+                                    <span>الإيرادات من الشهر الحالي (${data.m}/${data.y})</span>
+                                    <span class="val-green">${cbFmt(data.recon.reconCurrRevenues)}</span>
+                                </div>
+                                <div class="recon-line-total">
+                                    <span class="val-green">المجموع</span>
+                                    <span id="recon-creditor-total-val" class="val-green">${cbFmt(data.recon.totalCreditor)}</span>
                                 </div>
                             </div>
                         </div>
@@ -3519,17 +3519,17 @@
                     <h3 style="font-size:15px;font-weight:900;margin:0 0 8px 0;">المطابقة الشهرية (${d.m}/${d.y})</h3>
                     <div class="print-recon-grid">
                         <div class="print-recon-box">
-                            <div class="print-recon-box-title">الدائن</div>
-                            <div class="print-recon-line"><span>المدور من الشهر السابق</span><span>${cbFmt(d.recon.reconCarriedPrev)}</span></div>
-                            <div class="print-recon-line"><span>الإيرادات من الشهر الحالي</span><span>${cbFmt(d.recon.reconCurrRevenues)}</span></div>
-                            <div class="print-recon-total"><span>المجموع</span><span>${cbFmt(d.recon.totalCreditor)}</span></div>
-                        </div>
-                        <div class="print-recon-box">
                             <div class="print-recon-box-title">المدين</div>
                             <div class="print-recon-line"><span>المصاريف للشهر الحالي</span><span>${cbFmt(d.recon.currentExpenses)}</span></div>
                             <div class="print-recon-line"><span>السلف</span><span>${cbFmt(d.recon.currentAdvances)}</span></div>
                             <div class="print-recon-line"><span>المبالغ النقدية</span><span>${cbFmt(d.recon.cashAmount)}</span></div>
                             <div class="print-recon-total"><span>المجموع</span><span>${cbFmt(d.recon.totalDebtor)}</span></div>
+                        </div>
+                        <div class="print-recon-box">
+                            <div class="print-recon-box-title">الدائن</div>
+                            <div class="print-recon-line"><span>المدور من الشهر السابق</span><span>${cbFmt(d.recon.reconCarriedPrev)}</span></div>
+                            <div class="print-recon-line"><span>الإيرادات من الشهر الحالي</span><span>${cbFmt(d.recon.reconCurrRevenues)}</span></div>
+                            <div class="print-recon-total"><span>المجموع</span><span>${cbFmt(d.recon.totalCreditor)}</span></div>
                         </div>
                     </div>
                     <div class="print-recon-bottom">

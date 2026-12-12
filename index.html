@@ -1043,6 +1043,17 @@
                         </div>
 
                         <div class="cb-inner-panel" id="panel-exp-advances">
+                            <div class="cb-month-banner exp-banner" style="background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.92));">
+                                <div>
+                                    <div class="banner-title">إجمالي السلف المجمّعة (من 2020/01 وصاعداً)</div>
+                                    <div class="banner-sub" id="adv-combined-summary-label">مجموع كافة السلف من يناير 2020 وصاعداً + مجموع الفلتر الحالي</div>
+                                </div>
+                                <div style="text-align:left;">
+                                    <div class="banner-amount val-amber" id="adv-combined-all-amount">0 د.ع</div>
+                                    <div class="banner-sub" id="adv-filtered-period-label">مجموع الفترة المحددة: 0 د.ع</div>
+                                </div>
+                            </div>
+
                             <div class="cb-card admin-only">
                                 <div class="cb-card-header"><h2>إضافة سلفة</h2></div>
                                 <form id="adv-form" onsubmit="cbHandleAddAdvance(event)">
@@ -1083,7 +1094,7 @@
 
                             <div class="cb-card">
                                 <div class="cb-card-header">
-                                    <h2>سجل السلف</h2>
+                                    <h2>سجل السلف (من 2020/01 وصاعداً)</h2>
                                     <button class="cb-btn btn-primary" type="button" onclick="printCashboxAdvancesA4()">طباعة A4</button>
                                 </div>
                                 <div class="cb-filters">
@@ -1104,7 +1115,7 @@
                                     <div class="cb-field">
                                         <label for="adv-filter-year">السنة</label>
                                         <select id="adv-filter-year" onchange="cbRenderAdvances()">
-                                            <option value="">كل السنوات</option>
+                                            <option value="">كل السنوات (من 2020)</option>
                                         </select>
                                     </div>
                                     <div class="cb-field">
@@ -1131,7 +1142,7 @@
                                         <tbody id="adv-tbody"></tbody>
                                         <tfoot>
                                             <tr>
-                                                <td colspan="5">المجموع المعروض</td>
+                                                <td colspan="5">المجموع المعروض (حسب الفلتر)</td>
                                                 <td class="num val-amber" id="adv-total-period">0</td>
                                                 <td class="num val-accent" id="adv-total-with-opening">0</td>
                                                 <td colspan="2"></td>
@@ -1852,6 +1863,61 @@
 
         function buildRevenueIdForPayment(trxId) {
             return 'REV_PAY_' + String(trxId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        function buildPaymentIdForRevenue(revId) {
+            return 'TRX_REV_' + String(revId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        function findCustomerByName(nameStr) {
+            const target = (nameStr || '').trim().toLowerCase();
+            if (!target) return null;
+            return window.customers.find(c => (c.name || '').trim().toLowerCase() === target) || null;
+        }
+
+        // ترحيل إيراد صب كونكريت إلى حساب الزبون كدفعة تسديد لتخفيض ديونه
+        function syncConcreteRevenueToCustomerDebt(rev) {
+            if (!isAdmin() || !rev || rev.source === 'customer_payment') return Promise.resolve();
+            const isConcrete = (rev.category || '').trim() === 'إيراد بيع الخرسانة الجاهزة';
+            const amountVal = Number(rev.amount) || 0;
+            const trxId = buildPaymentIdForRevenue(rev.id);
+
+            if (!isConcrete || amountVal <= 0) {
+                return remove(ref(db, 'qaleb_debts/transactions/' + trxId)).catch(() => {});
+            }
+
+            const matchedCust = findCustomerByName(rev.customer);
+            if (!matchedCust) {
+                return remove(ref(db, 'qaleb_debts/transactions/' + trxId)).catch(() => {});
+            }
+
+            const noteParts = [];
+            if (rev.receipt) noteParts.push(`مستند قبض: ${rev.receipt}`);
+            if (rev.notes) noteParts.push(rev.notes);
+            const noteText = noteParts.length ? `إيراد صب كونكريت (${noteParts.join(' - ')})` : 'إيراد صب كونكريت';
+
+            const payTrx = {
+                id: trxId,
+                customerId: matchedCust.id,
+                customerName: matchedCust.name,
+                linkedRevId: rev.id,
+                source: 'cashbox_revenue',
+                type: 'pay',
+                date: rev.date || new Date().toISOString().split('T')[0],
+                amount: amountVal,
+                note: noteText
+            };
+
+            return set(ref(db, 'qaleb_debts/transactions/' + trxId), payTrx).catch(() => {});
+        }
+
+        function removeCustomerPaymentForRevenue(revId) {
+            if (!isAdmin() || !revId) return Promise.resolve();
+            const trxId = buildPaymentIdForRevenue(revId);
+            const linked = window.transactions.filter(t => t.id === trxId || t.linkedRevId === revId);
+            const tasks = [remove(ref(db, 'qaleb_debts/transactions/' + trxId))];
+            linked.forEach(t => tasks.push(remove(ref(db, 'qaleb_debts/transactions/' + t.id))));
+            return Promise.all(tasks).catch(() => {});
         }
 
         function syncPaymentTransactionToRevenue(trx) {
@@ -2809,7 +2875,7 @@
             });
 
             const curY = new Date().getFullYear();
-            ['rev-filter-year','exp-filter-year','adv-filter-year','rep-year'].forEach(id => {
+            ['rev-filter-year','exp-filter-year','rep-year'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 for (let y = curY + 1; y >= curY - 3; y--) {
@@ -2818,6 +2884,17 @@
                     el.appendChild(opt);
                 }
             });
+
+            // سنوات السلف تعرض من 2020 وصاعداً
+            const advYearEl = document.getElementById('adv-filter-year');
+            if (advYearEl) {
+                for (let y = Math.max(curY + 1, 2026); y >= 2020; y--) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    advYearEl.appendChild(opt);
+                }
+            }
 
             const { year, month } = getCurrentYearMonth();
             if (document.getElementById('rep-month')) document.getElementById('rep-month').value = month;
@@ -2887,8 +2964,12 @@
             const receiptVal = document.getElementById('rev-receipt').value.trim();
             const notesVal = document.getElementById('rev-notes').value.trim();
             const revId = 'REV_' + Date.now();
+            const revObj = { id: revId, date: dateVal, customer: customerName, category: categoryVal, amount: amountVal, receipt: receiptVal, notes: notesVal };
 
-            set(ref(db, 'qaleb_debts/cashbox/revenues/' + revId), { id: revId, date: dateVal, customer: customerName, category: categoryVal, amount: amountVal, receipt: receiptVal, notes: notesVal }).then(() => {
+            Promise.all([
+                set(ref(db, 'qaleb_debts/cashbox/revenues/' + revId), revObj),
+                syncConcreteRevenueToCustomerDebt(revObj)
+            ]).then(() => {
                 form.reset();
                 document.getElementById('rev-date').value = new Date().toISOString().split('T')[0];
                 cbRecalculate();
@@ -2937,7 +3018,10 @@
                 notes: document.getElementById('editRevNotes').value.trim()
             };
 
-            set(ref(db, 'qaleb_debts/cashbox/revenues/' + revId), updatedRev).then(() => {
+            Promise.all([
+                set(ref(db, 'qaleb_debts/cashbox/revenues/' + revId), updatedRev),
+                syncConcreteRevenueToCustomerDebt(updatedRev)
+            ]).then(() => {
                 btn.disabled = false;
                 window.toggleModal('editRevenueModal', false);
                 cbRecalculate();
@@ -3047,7 +3131,9 @@
             if (!isAdmin()) return;
             if (!confirm('هل تريد حذف هذا السجل؟')) return;
             const path = type === 'rev' ? 'revenues' : (type === 'exp' ? 'expenses' : 'advances');
-            remove(ref(db, `qaleb_debts/cashbox/${path}/${id}`)).then(() => cbRecalculate());
+            const tasks = [remove(ref(db, `qaleb_debts/cashbox/${path}/${id}`))];
+            if (type === 'rev') tasks.push(removeCustomerPaymentForRevenue(id));
+            Promise.all(tasks).then(() => cbRecalculate());
         };
 
         window.cbClearRevFilters = () => { ['rev-filter-month','rev-filter-year','rev-filter-date','rev-filter-name'].forEach(id => document.getElementById(id).value = ''); cbRenderRevenues(); };
@@ -3139,22 +3225,52 @@
             document.getElementById('exp-total-with-opening').textContent = cbFmt(run);
         };
 
+        // السلف: عرض من سنة 2020 شهر 01 وصاعداً، وجمعها في مكان واحد، والفلترة حسب الشهر والسنة
         window.cbRenderAdvances = function() {
             const tbody = document.getElementById('adv-tbody');
+            const t = document.getElementById('adv-filter-type')?.value || '';
+            const m = document.getElementById('adv-filter-month')?.value || '';
+            const y = document.getElementById('adv-filter-year')?.value || '';
+            const n = (document.getElementById('adv-filter-name')?.value || '').trim().toLowerCase();
+
+            // جميع السلف من 2020-01 وصاعداً
+            const advancesFrom2020 = [...cbAdvances]
+                .filter(a => (a.date || '') >= '2020-01')
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+            const combinedFrom2020Total = advancesFrom2020.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+
+            const filteredList = advancesFrom2020.filter(a => {
+                const dateStr = a.date || '';
+                if (t && a.type !== t) return false;
+                if (m && dateStr.slice(5, 7) !== m) return false;
+                if (y && dateStr.slice(0, 4) !== y) return false;
+                if (n && !(a.name || '').toLowerCase().includes(n)) return false;
+                return true;
+            });
+
+            const periodSum = filteredList.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+
+            const allAmountEl = document.getElementById('adv-combined-all-amount');
+            if (allAmountEl) allAmountEl.textContent = cbFmt(combinedFrom2020Total);
+
+            const periodLabelEl = document.getElementById('adv-filtered-period-label');
+            if (periodLabelEl) {
+                const filterDesc = (y || m) ? ` (${m || 'كل الأشهر'} / ${y || 'من 2020'})` : ' (من 2020/01 وصاعداً)';
+                periodLabelEl.textContent = `مجموع السلف المصروفة${filterDesc}: ${cbFmt(periodSum)}`;
+            }
+
             if (!tbody) return;
-            const t = document.getElementById('adv-filter-type').value;
-            const m = document.getElementById('adv-filter-month').value;
-            const y = document.getElementById('adv-filter-year').value;
-            const n = document.getElementById('adv-filter-name').value.trim().toLowerCase();
-            const list = [...cbAdvances].sort((a, b) => a.date.localeCompare(b.date)).filter(a => (!t || a.type === t) && (!m || a.date.slice(5, 7) === m) && (!y || a.date.slice(0, 4) === y) && (!n || a.name.toLowerCase().includes(n)));
             const adminFlag = isAdmin();
-            let run = 0, pSum = 0;
-            tbody.innerHTML = list.map((a, i) => {
-                pSum += Number(a.amount) || 0; run += Number(a.amount) || 0;
+            let run = 0;
+
+            tbody.innerHTML = filteredList.map((a, i) => {
+                run += Number(a.amount) || 0;
                 const delCell = adminFlag ? `<td><button class="cb-btn btn-red btn-sm" onclick="cbDeleteItem('adv','${a.id}')">حذف</button></td>` : '';
                 return `<tr><td>${i + 1}</td><td>${a.date}</td><td>${a.type}</td><td>${a.name}</td><td>${a.voucher}</td><td class="num val-amber">${cbFmt(a.amount)}</td><td class="num val-accent">${cbFmt(run)}</td><td>${a.notes || '-'}</td>${delCell}</tr>`;
-            }).join('');
-            document.getElementById('adv-total-period').textContent = cbFmt(pSum);
+            }).join('') || `<tr><td colspan="${adminFlag ? 9 : 8}" class="text-center text-slate-400 py-5 font-bold">لا توجد سلف مطابقة للفترة المحددة.</td></tr>`;
+
+            document.getElementById('adv-total-period').textContent = cbFmt(periodSum);
             document.getElementById('adv-total-with-opening').textContent = cbFmt(run);
         };
 
@@ -3357,16 +3473,15 @@
             );
 
             // المطابقة الشهرية:
-            // الدائن: المدور من الشهر السابق (قابل للإدخال لأول مرة) + الإيرادات من الشهر الحالي + المجموع
             const reconCarriedPrev = cbOpeningBalances.reconCarriedPrev?.[ym] !== undefined
                 ? (Number(cbOpeningBalances.reconCarriedPrev[ym]) || 0)
                 : revTotals.prevMonth;
             const reconCurrRevenues = revTotals.currMonth;
             const totalCreditor = reconCarriedPrev + reconCurrRevenues;
 
-            // المدين: المصاريف للشهر الحالي + السلف + المبالغ النقدية (قابلة للإدخال لأول مرة) + المجموع
             const currentExpenses = expTotals.currMonth;
             const currentAdvances = cbAdvances.filter(a => (a.date || '').startsWith(ym + '-')).reduce((s, a) => s + (Number(a.amount) || 0), 0);
+            const totalAdvancesFrom2020 = cbAdvances.filter(a => (a.date || '') >= '2020-01').reduce((s, a) => s + (Number(a.amount) || 0), 0);
             const cashAmount = Number(cbOpeningBalances.reconCashAmounts?.[ym]) || 0;
             const totalDebtor = currentExpenses + currentAdvances + cashAmount;
 
@@ -3386,6 +3501,7 @@
                     totalCreditor,
                     currentExpenses,
                     currentAdvances,
+                    totalAdvancesFrom2020,
                     cashAmount,
                     totalDebtor,
                     remaining
@@ -3457,8 +3573,12 @@
                                     <span class="val-red">${cbFmt(data.recon.currentExpenses)}</span>
                                 </div>
                                 <div class="recon-line-row">
-                                    <span>السلف</span>
+                                    <span>السلف (${data.m}/${data.y})</span>
                                     <span class="val-amber">${cbFmt(data.recon.currentAdvances)}</span>
+                                </div>
+                                <div class="recon-line-row">
+                                    <span>إجمالي السلف (من 2020/01 وصاعداً)</span>
+                                    <span class="val-amber">${cbFmt(data.recon.totalAdvancesFrom2020)}</span>
                                 </div>
                                 <div class="recon-line-row">
                                     <span>المبالغ النقدية</span>
@@ -3521,7 +3641,8 @@
                         <div class="print-recon-box">
                             <div class="print-recon-box-title">المدين</div>
                             <div class="print-recon-line"><span>المصاريف للشهر الحالي</span><span>${cbFmt(d.recon.currentExpenses)}</span></div>
-                            <div class="print-recon-line"><span>السلف</span><span>${cbFmt(d.recon.currentAdvances)}</span></div>
+                            <div class="print-recon-line"><span>السلف (${d.m}/${d.y})</span><span>${cbFmt(d.recon.currentAdvances)}</span></div>
+                            <div class="print-recon-line"><span>إجمالي السلف (من 2020/01)</span><span>${cbFmt(d.recon.totalAdvancesFrom2020)}</span></div>
                             <div class="print-recon-line"><span>المبالغ النقدية</span><span>${cbFmt(d.recon.cashAmount)}</span></div>
                             <div class="print-recon-total"><span>المجموع</span><span>${cbFmt(d.recon.totalDebtor)}</span></div>
                         </div>
@@ -3555,10 +3676,10 @@
         };
 
         window.printCashboxAdvancesA4 = function() {
-            const list = [...cbAdvances].sort((a, b) => a.date.localeCompare(b.date));
+            const list = [...cbAdvances].filter(a => (a.date || '') >= '2020-01').sort((a, b) => a.date.localeCompare(b.date));
             let run = 0, total = 0;
             const rows = list.map((a, i) => { total += Number(a.amount) || 0; run += Number(a.amount) || 0; return `<tr><td>${i+1}</td><td dir="ltr">${formatNumericDMY(a.date)}</td><td>${a.type}</td><td>${a.name}</td><td>${a.voucher}</td><td>${cbFmt(a.amount)}</td><td>${cbFmt(run)}</td><td>${a.notes||'-'}</td></tr>`; }).join('');
-            executeUnifiedPrint({ recipientName: 'سجل السلف', metaText: 'طباعة السلف A4', bodyHtml: `<table><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>الاسم</th><th>المستند</th><th>المبلغ</th><th>التراكمي</th><th>الملاحظات</th></tr></thead><tbody>${rows||'<tr><td colspan="8" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody><tfoot><tr><td colspan="5">المجموع</td><td>${cbFmt(total)}</td><td>${cbFmt(run)}</td><td></td></tr></tfoot></table>` });
+            executeUnifiedPrint({ recipientName: 'سجل السلف (من 2020/01 وصاعداً)', metaText: 'طباعة السلف A4', bodyHtml: `<table><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>الاسم</th><th>المستند</th><th>المبلغ</th><th>التراكمي</th><th>الملاحظات</th></tr></thead><tbody>${rows||'<tr><td colspan="8" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody><tfoot><tr><td colspan="5">المجموع</td><td>${cbFmt(total)}</td><td>${cbFmt(run)}</td><td></td></tr></tfoot></table>` });
         };
 
         window.printSingleTransactionReceipt = function(trxId) {

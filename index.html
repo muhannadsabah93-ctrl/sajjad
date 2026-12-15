@@ -2752,25 +2752,30 @@
             });
         };
 
-        window.openCallModalForCustomer = function(custID) {
-            requestAuth(true, () => {
+        window.callNoPin = false;
+
+        window.openCallModalForCustomer = function(custID, skipPin) {
+            const openIt = () => {
                 const cust = window.customerMap.get(custID);
                 if (!custID || !cust) return;
+                window.callNoPin = !!skipPin;
                 window.callTargetCustomerId = custID;
                 document.getElementById('editCallId').value = '';
                 document.getElementById('callModalCustName').innerText = `الزبون: ${cust.name}`;
                 document.getElementById('callTargetDate').value = '';
                 document.getElementById('callCustomNote').value = '';
                 window.toggleModal('callModal', true);
-            });
+            };
+            if (skipPin) { openIt(); } else { requestAuth(true, openIt); }
         };
 
         window.openCallModal = () => window.selectedCustomerId && window.openCallModalForCustomer(window.selectedCustomerId);
-        window.openAddCallForActiveCustomer = () => window.activeDetailCustId && window.openCallModalForCustomer(window.activeDetailCustId);
+        // داخل تفاصيل الزبون: تسجيل مكالمة بدون رمز
+        window.openAddCallForActiveCustomer = () => window.activeDetailCustId && window.openCallModalForCustomer(window.activeDetailCustId, true);
 
         window.handleRecordCall = function(e) {
             e.preventDefault();
-            if (!isAdmin()) return;
+            if (!isAdmin() && !window.callNoPin) return;
             const submitBtn = document.getElementById('callSubmitBtn');
             if (submitBtn.disabled) return;
             const targetCustId = window.callTargetCustomerId || window.selectedCustomerId;
@@ -2784,7 +2789,7 @@
                 date: new Date().toISOString().split('T')[0],
                 targetDate: document.getElementById('callTargetDate').value || '',
                 note: document.getElementById('callCustomNote').value.trim()
-            }).then(() => { submitBtn.disabled = false; window.toggleModal('callModal', false); });
+            }).then(() => { submitBtn.disabled = false; window.callNoPin = false; window.toggleModal('callModal', false); });
         };
 
         window.renderLogsSummaryTable = function() {

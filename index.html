@@ -781,6 +781,7 @@
                         <button class="cb-tab-btn active" data-tab="revenues" type="button" onclick="cbSwitchMainTab('revenues')">الإيرادات</button>
                         <button class="cb-tab-btn" data-tab="expenses" type="button" onclick="cbSwitchMainTab('expenses')">المصروفات</button>
                         <button class="cb-tab-btn" data-tab="reports" type="button" onclick="cbSwitchMainTab('reports')">التقارير</button>
+                        <button class="cb-tab-btn" data-tab="salaries" type="button" onclick="cbSwitchMainTab('salaries')"><i class="fa-solid fa-money-check-dollar ml-1"></i> الرواتب</button>
                     </div>
 
                     <!-- تبويب الإيرادات -->
@@ -3033,6 +3034,7 @@
         }
 
         window.cbSwitchMainTab = tab => {
+            if (tab === 'salaries') { cbOpenSalaries(); return; }
             document.querySelectorAll('#sec-cashbox .cb-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
             document.querySelectorAll('#sec-cashbox .cb-tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
             if (!isAdmin()) {
@@ -3846,5 +3848,29 @@
             cbRenderReports();
         };
     </script>
+
+<!-- واجهة الرواتب المستقلة -->
+<div id="salariesOverlay" style="display:none; position:fixed; inset:0; z-index:99999; background:#0f172a; flex-direction:column;" dir="rtl">
+    <div style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:#1e293b; border-bottom:1px solid #334155;">
+        <button type="button" onclick="cbCloseSalaries()" style="background:#f59e0b; color:#1e1300; border:0; border-radius:10px; padding:9px 18px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit;">&rarr; الرجوع إلى الصندوق</button>
+        <div style="color:#f8fafc; font-weight:800; font-size:16px;">نظام الرواتب</div>
+    </div>
+    <iframe id="salariesFrame" data-src="https://muhannadsabah93-ctrl.github.io/roateb/" title="نظام الرواتب" style="flex:1; width:100%; border:0; background:#fff;"></iframe>
+</div>
+<script>
+    window.cbOpenSalaries = function () {
+        const f = document.getElementById('salariesFrame');
+        if (f && !f.getAttribute('src')) f.setAttribute('src', f.dataset.src);
+        document.getElementById('salariesOverlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    };
+    window.cbCloseSalaries = function () {
+        document.getElementById('salariesOverlay').style.display = 'none';
+        document.body.style.overflow = '';
+    };
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cbCloseSalaries();
+    });
+</script>
 </body>
 </html>
